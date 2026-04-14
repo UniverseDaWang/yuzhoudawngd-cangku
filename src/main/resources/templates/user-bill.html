@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>在线缴费 - 小区物业管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin: 0;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-link {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            transition: all 0.3s;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 25px;
+        }
+
+        .bill-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+            border-left: 5px solid transparent;
+            cursor: pointer;
+        }
+
+        .bill-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .bill-card.status-unpaid {
+            border-left-color: #e74c3c;
+        }
+
+        .bill-card.status-paid {
+            border-left-color: #11998e;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .status-badge {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-badge.unpaid {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-badge.paid {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .card-content {
+            margin-bottom: 20px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            font-size: 14px;
+            color: #666;
+            font-weight: bold;
+        }
+
+        .info-value {
+            font-size: 14px;
+            color: #333;
+        }
+
+        .amount {
+            font-size: 24px;
+            font-weight: bold;
+            color: #e74c3c;
+            margin-bottom: 15px;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .card-date {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .btn-pay {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-pay:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+
+        .btn-view {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-view:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>在线缴费</h1>
+        <div class="nav-links">
+            <a href="/user/home" class="nav-link">返回首页</a>
+            <a href="/logout" class="nav-link">退出登录</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="section-title">我的账单</div>
+        <div class="cards-grid">
+            <div th:each="bill : ${bills}" class="bill-card" 
+                 th:classappend="'status-' + ${bill.status}">
+                <div class="card-header">
+                    <div class="card-title" th:text="${bill.billType}">账单类型</div>
+                    <span class="status-badge" 
+                          th:class="${bill.status}" 
+                          th:text="${bill.status == 'unpaid' ? '未支付' : '已支付'}">状态</span>
+                </div>
+                <div class="card-content">
+                    <div class="amount" th:text="'¥' + ${bill.amount}">金额</div>
+                    <div class="info-row">
+                        <span class="info-label">账单月份</span>
+                        <span class="info-value" th:text="${bill.billPeriod}">账单月份</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">缴费期限</span>
+                        <span class="info-value" th:text="${#temporals.format(bill.dueDate, 'yyyy-MM-dd')}">缴费期限</span>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="card-date" th:text="'创建时间: ' + ${#temporals.format(bill.createTime, 'yyyy-MM-dd')}">创建时间</div>
+                    <div class="card-actions">
+                        <a th:if="${bill.status == 'unpaid'}" 
+                           th:href="@{/user/bill/{id}/pay(id=${bill.billId})}" 
+                           class="btn-pay">立即缴费</a>
+                        <a th:href="@{/user/bill/{id}(id=${bill.billId})}" class="btn-view">查看详情</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${bills == null or bills.isEmpty()}" class="empty-state">
+            <div class="empty-state-icon">💰</div>
+            <p>暂无缴费账单</p>
+        </div>
+    </div>
+</body>
+</html>

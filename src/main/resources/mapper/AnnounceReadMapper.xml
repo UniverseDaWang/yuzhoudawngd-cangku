@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.xiaoqu__wuyeguanliit.mapper.AnnounceReadMapper">
+    <resultMap id="AnnounceReadResultMap" type="com.example.xiaoqu__wuyeguanliit.entity.AnnounceRead">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="announceId" column="announce_id"/>
+        <result property="readTime" column="read_time"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.example.xiaoqu__wuyeguanliit.entity.AnnounceRead" useGeneratedKeys="true">
+        INSERT INTO announce_read (user_id, announce_id, read_time)
+        VALUES (#{userId}, #{announceId}, #{readTime})
+    </insert>
+
+    <delete id="deleteByUserIdAndAnnounceId">
+        DELETE FROM announce_read WHERE user_id = #{userId} AND announce_id = #{announceId}
+    </delete>
+
+    <delete id="deleteByAnnounceId">
+        DELETE FROM announce_read WHERE announce_id = #{announceId}
+    </delete>
+
+    <select id="findByUserIdAndAnnounceId" resultMap="AnnounceReadResultMap">
+        SELECT * FROM announce_read WHERE user_id = #{userId} AND announce_id = #{announceId}
+    </select>
+
+    <select id="countByUserId" resultType="int">
+        SELECT COUNT(*) FROM announce_read WHERE user_id = #{userId}
+    </select>
+</mapper>

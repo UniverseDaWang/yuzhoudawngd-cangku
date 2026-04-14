@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工单管理 - 小区物业管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin: 0;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-link {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            transition: all 0.3s;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .filter-bar {
+            background: white;
+            border-radius: 15px;
+            padding: 20px 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-btn {
+            background: #f0f2f5;
+            color: #666;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .filter-btn:hover {
+            background: #e0e0e0;
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 25px;
+        }
+
+        .work-order-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+            border-left: 5px solid transparent;
+            cursor: pointer;
+        }
+
+        .work-order-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .work-order-card.status-pending {
+            border-left-color: #f59e0b;
+        }
+
+        .work-order-card.status-processing {
+            border-left-color: #667eea;
+        }
+
+        .work-order-card.status-completed {
+            border-left-color: #11998e;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .status-badge {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-badge.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-badge.processing {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .status-badge.completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .card-content {
+            margin-bottom: 20px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            font-size: 14px;
+            color: #666;
+            font-weight: bold;
+        }
+
+        .info-value {
+            font-size: 14px;
+            color: #333;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .card-date {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-small {
+            padding: 6px 15px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s;
+        }
+
+        .btn-view {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-view:hover {
+            background: #5568d3;
+        }
+
+        .btn-assign {
+            background: #11998e;
+            color: white;
+        }
+
+        .btn-assign:hover {
+            background: #0e7c73;
+        }
+
+        .btn-complete {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .btn-complete:hover {
+            background: #e08e0b;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>工单管理</h1>
+        <div class="nav-links">
+            <a href="/admin/dashboard" class="nav-link">返回仪表盘</a>
+            <a href="/logout" class="nav-link">退出登录</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="section-title">报修工单</div>
+        
+        <div class="filter-bar">
+            <button class="filter-btn active" onclick="filterOrders('all')">全部</button>
+            <button class="filter-btn" onclick="filterOrders('pending')">待处理</button>
+            <button class="filter-btn" onclick="filterOrders('processing')">处理中</button>
+            <button class="filter-btn" onclick="filterOrders('completed')">已完成</button>
+        </div>
+
+        <div class="cards-grid" id="ordersGrid">
+            <div th:each="order : ${workOrders}" class="work-order-card"
+                 th:classappend="${order.status == '待处理' ? 'status-pending' : (order.status == '处理中' ? 'status-processing' : 'status-completed')}"
+                 th:attr="data-status=${order.status}">
+                <div class="card-header">
+                    <div class="card-title" th:text="${order.title}">报修标题</div>
+                    <span class="status-badge"
+                          th:classappend="${order.status == '待处理' ? 'pending' : (order.status == '处理中' ? 'processing' : 'completed')}"
+                          th:text="${order.status}">状态</span>
+                </div>
+                <div class="card-content">
+                    <div class="info-row">
+                        <span class="info-label">报修类型</span>
+                        <span class="info-value" th:text="${order.type}">报修类型</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">报修内容</span>
+                        <span class="info-value" th:text="${order.description}">报修内容</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">联系电话</span>
+                        <span class="info-value" th:text="${order.phone}">联系电话</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">工单编号</span>
+                        <span class="info-value" th:text="${order.orderNo}">工单编号</span>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="card-date" th:text="${#temporals.format(order.submitTime, 'yyyy-MM-dd HH:mm')}">提交时间</div>
+                    <div class="card-actions">
+                        <a th:href="@{/admin/work-order/{id}(id=${order.orderId})}" class="btn-small btn-view">查看详情</a>
+                        <form th:if="${order.status == '待处理'}"
+                              th:action="@{/admin/work-order/{id}/assign(id=${order.orderId})}"
+                              method="post" style="display: inline;">
+                            <select name="adminId" class="admin-select" required style="padding: 5px; border-radius: 4px; border: 1px solid #ddd;">
+                                <option value="">选择管理员</option>
+                                <option th:each="admin : ${admins}" th:value="${admin.adminId}" th:text="${admin.realName}">管理员姓名</option>
+                            </select>
+                            <button type="submit" class="btn-small btn-assign">指派</button>
+                        </form>
+                        <form th:if="${order.status == '处理中'}"
+                              th:action="@{/admin/work-order/{id}/complete(id=${order.orderId})}"
+                              method="post" style="display: inline;">
+                            <input type="hidden" name="feedback" value="工单已处理完成">
+                            <button type="submit" class="btn-small btn-complete">完成</button>
+                        </form>
+                        <form th:if="${isSuperAdmin == 1}"
+                              th:action="@{/admin/work-order/{id}/delete(id=${order.orderId})}"
+                              method="get" style="display: inline;"
+                              onsubmit="return confirm('确定要删除该工单吗？');">
+                            <button type="submit" class="btn-small btn-delete">删除</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${workOrders == null or workOrders.isEmpty()}" class="empty-state">
+            <div class="empty-state-icon">📋</div>
+            <p>暂无报修工单</p>
+        </div>
+    </div>
+
+    <script>
+        function filterOrders(status) {
+            const cards = document.querySelectorAll('.work-order-card');
+            const buttons = document.querySelectorAll('.filter-btn');
+
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            let statusMap = {
+                'all': ['待处理', '处理中', '已完成'],
+                'pending': ['待处理'],
+                'processing': ['处理中'],
+                'completed': ['已完成']
+            };
+
+            cards.forEach(card => {
+                let cardStatus = card.dataset.status;
+                if (status === 'all' || statusMap[status].includes(cardStatus)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>生成账单 - 小区物业管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-link {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            transition: all 0.3s;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-title {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .form-label .required {
+            color: #dc3545;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #fafafa;
+        }
+
+        .checkbox-item:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .checkbox-item.selected {
+            border-color: #667eea;
+            background: #e8edff;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            display: none;
+        }
+
+        .checkbox-custom {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ccc;
+            border-radius: 4px;
+            margin-right: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+
+        .checkbox-item.selected .checkbox-custom {
+            background: #667eea;
+            border-color: #667eea;
+        }
+
+        .checkbox-custom::after {
+            content: '✓';
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            display: none;
+        }
+
+        .checkbox-item.selected .checkbox-custom::after {
+            display: block;
+        }
+
+        .checkbox-label {
+            font-size: 14px;
+            color: #333;
+        }
+
+        .checkbox-price {
+            font-size: 12px;
+            color: #999;
+            margin-left: auto;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px 20px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .btn-submit {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-submit:hover {
+            background: #219a52;
+        }
+
+        .btn-back {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-back:hover {
+            background: #5a6268;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>生成账单</h1>
+        <div class="nav-links">
+            <a href="/admin/bill" class="nav-link">返回列表</a>
+            <a href="/logout" class="nav-link">退出登录</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="form-card">
+            <div class="form-title">账单信息</div>
+
+            <form th:action="@{/admin/bill/create}" method="post">
+                <div class="form-group">
+                    <label class="form-label">
+                        <span class="required">*</span> 业主
+                    </label>
+                    <select name="userId" class="form-select" required id="userSelect">
+                        <option value="">请选择业主</option>
+                        <option th:each="user : ${users}" th:value="${user.userId}" th:text="${user.realName}">业主姓名</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <span class="required">*</span> 账单类型（可多选）
+                    </label>
+                    <div class="checkbox-group" id="billTypeGroup">
+                        <div class="checkbox-item" th:each="fee : ${feeSettings}" th:unless="${fee.status == 0}" 
+                             th:data-fee-type="${fee.feeType}" 
+                             th:data-fixed="${fee.isFixed}" 
+                             th:data-price="${fee.unitPrice}"
+                             onclick="toggleCheckbox(this)">
+                            <input type="checkbox" name="billTypes" th:value="${fee.feeType}">
+                            <span class="checkbox-custom"></span>
+                            <span class="checkbox-label" th:text="${fee.feeName}">费用名称</span>
+                            <span class="checkbox-price" th:text="${fee.feeType == 'property'} ? ${fee.unitPrice} + '元/㎡' : (${fee.isFixed == 1} ? '固定' : ${fee.unitPrice} + '元')">价格</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group" id="houseGroup" style="display: none;">
+                    <label class="form-label">房屋(用于计算面积)</label>
+                    <select name="houseId" class="form-select" id="houseSelect" onchange="updateCalcInfo()">
+                        <option value="">请选择房屋</option>
+                        <option th:each="house : ${houses}" 
+                                th:value="${house.houseId}" 
+                                th:text="${house.buildingNo} + '-' + ${house.unitNo} + '-' + ${house.roomNo} + ' (' + ${house.area} + '㎡)'">
+                            房屋信息
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="quantityGroup" style="display: none;">
+                    <div id="waterInput" style="display: none;">
+                        <label class="form-label">用水量(吨)</label>
+                        <input type="number" step="0.01" name="waterQuantity" class="form-input" placeholder="请输入用水量" style="margin-bottom: 10px;" oninput="updateCalcInfo()">
+                    </div>
+                    <div id="electricityInput" style="display: none;">
+                        <label class="form-label">用电量(度)</label>
+                        <input type="number" step="0.01" name="electricityQuantity" class="form-input" placeholder="请输入用电量" oninput="updateCalcInfo()">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <span class="required">*</span> 金额(元)
+                    </label>
+                    <input type="number" step="0.01" name="manualAmount" class="form-input" id="amountInput" required placeholder="自动计算或手动输入">
+                    <div class="form-hint" id="calcHint" style="color: #667eea; margin-top: 5px;"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">账单周期</label>
+                    <select name="billPeriod" class="form-select">
+                        <option value="1个月">1个月</option>
+                        <option value="3个月">3个月</option>
+                        <option value="6个月">6个月</option>
+                        <option value="1年">1年</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">到期日期</label>
+                    <input type="date" name="dueDate" class="form-input" placeholder="不填则默认为一个月后">
+                </div>
+
+                <div class="btn-group">
+                    <a href="/admin/bill" class="btn btn-back">取消</a>
+                    <button type="submit" class="btn btn-submit">生成账单</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('userSelect').addEventListener('change', function() {
+            const userId = this.value;
+            const houseSelect = document.getElementById('houseSelect');
+            houseSelect.innerHTML = '<option value="">请选择房屋</option>';
+            
+            if (userId) {
+                fetch('/admin/house/user/' + userId)
+                    .then(response => response.json())
+                    .then(houses => {
+                        houses.forEach(house => {
+                            const option = document.createElement('option');
+                            option.value = house.houseId;
+                            option.textContent = house.buildingNo + '-' + house.unitNo + '-' + house.roomNo + ' (' + house.area + '㎡)';
+                            option.dataset.area = house.area;
+                            houseSelect.appendChild(option);
+                        });
+                    });
+            }
+        });
+
+        function toggleCheckbox(element) {
+            const checkbox = element.querySelector('input[type="checkbox"]');
+            checkbox.checked = !checkbox.checked;
+            
+            if (checkbox.checked) {
+                element.classList.add('selected');
+            } else {
+                element.classList.remove('selected');
+            }
+            
+            updateCalcInfo();
+        }
+
+        function updateCalcInfo() {
+            const billTypeGroup = document.getElementById('billTypeGroup');
+            const selectedItems = billTypeGroup.querySelectorAll('.checkbox-item.selected');
+            
+            const houseGroup = document.getElementById('houseGroup');
+            const quantityGroup = document.getElementById('quantityGroup');
+            const waterInput = document.getElementById('waterInput');
+            const electricityInput = document.getElementById('electricityInput');
+            const calcHint = document.getElementById('calcHint');
+            const amountInput = document.getElementById('amountInput');
+            
+            waterInput.style.display = 'none';
+            electricityInput.style.display = 'none';
+            
+            if (selectedItems.length === 0) {
+                houseGroup.style.display = 'none';
+                quantityGroup.style.display = 'none';
+                calcHint.textContent = '';
+                amountInput.value = '';
+                return;
+            }
+
+            let totalAmount = 0;
+            let calcDetails = [];
+            let showHouse = false;
+            let showWater = false;
+            let showElectricity = false;
+            
+            const houseSelect = document.getElementById('houseSelect');
+            const selectedHouse = houseSelect.options[houseSelect.selectedIndex];
+            const area = selectedHouse && selectedHouse.dataset.area ? parseFloat(selectedHouse.dataset.area) : 0;
+            
+            const waterQuantityInput = waterInput.querySelector('input');
+            const electricityQuantityInput = electricityInput.querySelector('input');
+            const waterQty = parseFloat(waterQuantityInput.value) || 0;
+            const electricityQty = parseFloat(electricityQuantityInput.value) || 0;
+            
+            selectedItems.forEach(item => {
+                const billType = item.dataset.feeType;
+                const isFixed = item.dataset.fixed === '1';
+                const unitPrice = parseFloat(item.dataset.price) || 0;
+                const feeName = item.querySelector('.checkbox-label').textContent;
+                
+                if (isFixed) {
+                    totalAmount += unitPrice;
+                    calcDetails.push(feeName + ': ' + unitPrice.toFixed(2) + '元');
+                } else if (billType === 'property') {
+                    showHouse = true;
+                    if (area > 0) {
+                        const amount = area * unitPrice;
+                        totalAmount += amount;
+                        calcDetails.push(feeName + ': ' + area + '㎡ × ' + unitPrice + '元/㎡ = ' + amount.toFixed(2) + '元');
+                    } else {
+                        calcDetails.push(feeName + ': 请选择房屋');
+                    }
+                } else if (billType === 'water') {
+                    showWater = true;
+                    if (waterQty > 0) {
+                        const amount = waterQty * unitPrice;
+                        totalAmount += amount;
+                        calcDetails.push(feeName + ': ' + waterQty + '吨 × ' + unitPrice + '元/吨 = ' + amount.toFixed(2) + '元');
+                    } else {
+                        calcDetails.push(feeName + ': 请输入用水量');
+                    }
+                } else if (billType === 'electricity') {
+                    showElectricity = true;
+                    if (electricityQty > 0) {
+                        const amount = electricityQty * unitPrice;
+                        totalAmount += amount;
+                        calcDetails.push(feeName + ': ' + electricityQty + '度 × ' + unitPrice + '元/度 = ' + amount.toFixed(2) + '元');
+                    } else {
+                        calcDetails.push(feeName + ': 请输入用电量');
+                    }
+                }
+            });
+            
+            if (showHouse) {
+                houseGroup.style.display = 'block';
+            } else {
+                houseGroup.style.display = 'none';
+            }
+            
+            if (showWater || showElectricity) {
+                quantityGroup.style.display = 'block';
+                if (showWater) waterInput.style.display = 'block';
+                if (showElectricity) electricityInput.style.display = 'block';
+            } else {
+                quantityGroup.style.display = 'none';
+            }
+            
+            if (totalAmount > 0) {
+                amountInput.value = totalAmount.toFixed(2);
+                calcHint.textContent = calcDetails.join(' + ') + ' = 合计: ' + totalAmount.toFixed(2) + ' 元';
+            } else {
+                amountInput.value = '';
+                calcHint.textContent = calcDetails.join('； ');
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+ALTER TABLE `bill` MODIFY COLUMN `bill_type` VARCHAR(200) NOT NULL COMMENT '账单类型';

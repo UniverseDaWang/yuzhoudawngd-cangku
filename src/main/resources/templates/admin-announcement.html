@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>公告管理 - 小区物业管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-link {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            transition: all 0.3s;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .content-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .section-title {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .btn-add {
+            background: #27ae60;
+            color: white;
+            padding: 10px 25px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-add:hover {
+            background: #219a52;
+        }
+
+        .search-form {
+            margin-bottom: 20px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .search-btn {
+            padding: 10px 25px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .search-btn:hover {
+            background: #5a6fd6;
+        }
+
+        .search-clear {
+            padding: 10px 20px;
+            background: #6c757d;
+            color: white;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .search-clear:hover {
+            background: #5a6268;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 20px;
+        }
+
+        .announcement-card {
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+
+        .announcement-card:hover {
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            flex: 1;
+        }
+
+        .priority-badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .priority-badge.high {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .priority-badge.normal {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .card-content {
+            margin-bottom: 15px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #f8f8f8;
+        }
+
+        .info-label {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .info-value {
+            color: #333;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .content-preview {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-top: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            max-height: 80px;
+            overflow: hidden;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+        }
+
+        .card-date {
+            color: #999;
+            font-size: 12px;
+        }
+
+        .btn-small {
+            padding: 6px 15px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .btn-edit {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background: #5a6fd6;
+        }
+
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #c82333;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>公告管理</h1>
+        <div class="nav-links">
+            <a href="/admin/dashboard" class="nav-link">返回首页</a>
+            <a href="/logout" class="nav-link">退出登录</a>
+        </div>
+    </div>
+
+    <div class="content-card">
+        <div class="top-bar">
+            <div class="section-title">公告列表</div>
+            <a href="/admin/announcement/create" class="btn-add">+ 发布公告</a>
+        </div>
+
+        <form th:action="@{/admin/announcement}" method="get" class="search-form">
+            <div class="search-box">
+                <input type="text" name="keyword" class="search-input" placeholder="请输入标题/内容搜索" th:value="${keyword != null ? keyword : ''}">
+                <button type="submit" class="search-btn">搜索</button>
+                <a th:href="@{/admin/announcement}" th:if="${keyword != null and !keyword.isEmpty()}" class="search-clear">清除</a>
+            </div>
+        </form>
+
+        <div class="cards-grid">
+            <div th:each="announcement : ${announcements}" class="announcement-card">
+                <div class="card-header">
+                    <div class="card-title" th:text="${announcement.title}">公告标题</div>
+                    <span class="priority-badge"
+                          th:classappend="${announcement.priority == 1 ? 'high' : 'normal'}"
+                          th:text="${announcement.priority == 1 ? '重要' : '普通'}">优先级</span>
+                </div>
+                <div class="card-content">
+                    <div class="info-row">
+                        <span class="info-label">公告类型</span>
+                        <span class="info-value" th:text="${announcement.targetType}">--</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">发布时间</span>
+                        <span class="info-value" th:text="${#temporals.format(announcement.publishTime, 'yyyy-MM-dd HH:mm')}">--</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">阅读量</span>
+                        <span class="info-value" th:text="${announcement.viewCount}">0</span>
+                    </div>
+                    <div class="content-preview" th:text="${announcement.content}">公告内容预览</div>
+                </div>
+                <div class="card-footer">
+                    <div class="card-date" th:text="${#temporals.format(announcement.publishTime, 'yyyy-MM-dd HH:mm')}">发布时间</div>
+                    <div class="card-actions">
+                        <a th:href="@{/admin/announcement/{id}/edit(id=${announcement.announceId})}" class="btn-small btn-edit">修改</a>
+                        <form th:action="@{/admin/announcement/{id}/delete(id=${announcement.announceId})}"
+                              method="get" style="display: inline;"
+                              onsubmit="return confirm('确定要删除该公告吗？');">
+                            <button type="submit" class="btn-small btn-delete">删除</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${#lists.isEmpty(announcements)}" class="empty-state">
+            <div class="empty-state-icon">📢</div>
+            <p>暂无公告</p>
+            <a href="/admin/announcement/create" class="btn-add" style="margin-top: 20px; display: inline-block;">发布第一个公告</a>
+        </div>
+    </div>
+</body>
+</html>

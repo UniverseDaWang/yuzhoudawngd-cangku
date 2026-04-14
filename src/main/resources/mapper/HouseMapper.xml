@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.xiaoqu__wuyeguanliit.mapper.HouseMapper">
+    <resultMap id="HouseResultMap" type="com.example.xiaoqu__wuyeguanliit.entity.House">
+        <id property="houseId" column="house_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="ownerName" column="real_name"/>
+        <result property="buildingNo" column="building_no"/>
+        <result property="unitNo" column="unit_no"/>
+        <result property="roomNo" column="room_no"/>
+        <result property="area" column="area"/>
+        <result property="houseType" column="house_type"/>
+        <result property="status" column="status"/>
+        <result property="photo" column="photo"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.example.xiaoqu__wuyeguanliit.entity.House" useGeneratedKeys="true">
+        INSERT INTO house (user_id, building_no, unit_no, room_no, area, house_type, status, photo)
+        VALUES (#{userId}, #{buildingNo}, #{unitNo}, #{roomNo}, #{area}, #{houseType}, #{status}, #{photo})
+    </insert>
+
+    <update id="update" parameterType="com.example.xiaoqu__wuyeguanliit.entity.House">
+        UPDATE house
+        SET user_id = #{userId}, building_no = #{buildingNo}, unit_no = #{unitNo}, room_no = #{roomNo}, area = #{area}, house_type = #{houseType}, status = #{status}, photo = #{photo}
+        WHERE house_id = #{houseId}
+    </update>
+
+    <select id="selectById" resultMap="HouseResultMap">
+        SELECT h.*, u.real_name FROM house h
+        LEFT JOIN user u ON h.user_id = u.user_id
+        WHERE h.house_id = #{houseId}
+    </select>
+
+    <select id="selectByUserId" resultMap="HouseResultMap">
+        SELECT h.*, u.real_name FROM house h
+        LEFT JOIN user u ON h.user_id = u.user_id
+        WHERE h.user_id = #{userId} ORDER BY h.create_time DESC
+    </select>
+
+    <select id="selectAll" resultMap="HouseResultMap">
+        SELECT h.*, u.real_name FROM house h
+        LEFT JOIN user u ON h.user_id = u.user_id
+        ORDER BY h.create_time DESC
+    </select>
+
+    <delete id="deleteById" parameterType="int">
+        DELETE FROM house WHERE house_id = #{houseId}
+    </delete>
+
+    <select id="searchHouses" resultMap="HouseResultMap">
+        SELECT h.*, u.real_name FROM house h
+        LEFT JOIN user u ON h.user_id = u.user_id
+        WHERE h.building_no LIKE CONCAT('%', #{keyword}, '%')
+           OR h.unit_no LIKE CONCAT('%', #{keyword}, '%')
+           OR h.room_no LIKE CONCAT('%', #{keyword}, '%')
+        ORDER BY h.create_time DESC
+    </select>
+
+    <select id="searchHousesByOwnerName" resultMap="HouseResultMap">
+        SELECT h.*, u.real_name FROM house h
+        INNER JOIN user u ON h.user_id = u.user_id
+        WHERE u.real_name LIKE CONCAT('%', #{ownerName}, '%')
+        ORDER BY h.create_time DESC
+    </select>
+</mapper>

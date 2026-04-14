@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>房屋管理 - 小区物业管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin: 0;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-link {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            transition: all 0.3s;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 25px;
+        }
+
+        .house-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+            border-left: 5px solid #f59e0b;
+            cursor: pointer;
+        }
+
+        .house-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-photo {
+            width: 100%;
+            height: 180px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .card-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .card-header {
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 22px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .card-subtitle {
+            font-size: 14px;
+            color: #999;
+        }
+
+        .card-content {
+            margin-bottom: 20px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            font-size: 14px;
+            color: #666;
+            font-weight: bold;
+        }
+
+        .info-value {
+            font-size: 14px;
+            color: #333;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .card-status {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .card-status.occupied {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .card-status.vacant {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .btn-view {
+            background: #f59e0b;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-view:hover {
+            background: #e08e0b;
+            transform: translateY(-2px);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>房屋管理</h1>
+        <div class="nav-links">
+            <a href="/user/home" class="nav-link">返回首页</a>
+            <a href="/logout" class="nav-link">退出登录</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="section-title">我的房屋</div>
+        <div class="cards-grid">
+            <div th:each="house : ${houses}" class="house-card">
+                <div th:if="${house.photo}" class="card-photo">
+                    <img th:src="@{${house.photo}}" alt="房屋照片">
+                </div>
+                <div class="card-header">
+                    <div class="card-title" th:text="${'楼栋号: ' + house.buildingNo}">楼栋号</div>
+                    <div class="card-subtitle" th:text="${'单元号: ' + house.unitNo + ' | 房间号: ' + house.roomNo}">单元号 | 房间号</div>
+                </div>
+                <div class="card-content">
+                    <div class="info-row">
+                        <span class="info-label">建筑面积</span>
+                        <span class="info-value" th:text="${house.area + ' 平方米'}">建筑面积</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">房屋类型</span>
+                        <span class="info-value" th:text="${house.houseType}">房屋类型</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">入住状态</span>
+                        <span class="info-value" th:text="${house.status == 1 ? '已入住' : '未入住'}">入住状态</span>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <span class="card-status" th:classappend="${house.status == 1 ? 'occupied' : 'vacant'}" th:text="${house.status == 1 ? '已入住' : '未入住'}">状态</span>
+                    <a th:href="@{/user/house/{id}(id=${house.houseId})}" class="btn-view">查看详情</a>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${houses == null or houses.isEmpty()}" class="empty-state">
+            <div class="empty-state-icon">🏠</div>
+            <p>暂无房屋信息</p>
+        </div>
+    </div>
+</body>
+</html>

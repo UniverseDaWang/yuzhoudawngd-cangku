@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.xiaoqu__wuyeguanliit.mapper.UserMapper">
+    <resultMap id="UserResultMap" type="com.example.xiaoqu__wuyeguanliit.entity.User">
+        <id property="userId" column="user_id"/>
+        <result property="username" column="username"/>
+        <result property="password" column="password"/>
+        <result property="realName" column="real_name"/>
+        <result property="phone" column="phone"/>
+        <result property="idCard" column="id_card"/>
+        <result property="email" column="email"/>
+        <result property="avatar" column="avatar"/>
+        <result property="role" column="role"/>
+        <result property="status" column="status"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="lastLoginTime" column="last_login_time"/>
+    </resultMap>
+
+    <select id="findByUsername" resultMap="UserResultMap">
+        SELECT * FROM user WHERE username = #{username}
+    </select>
+
+    <select id="selectById" resultMap="UserResultMap">
+        SELECT * FROM user WHERE user_id = #{userId}
+    </select>
+
+    <select id="selectAll" resultMap="UserResultMap">
+        SELECT * FROM user ORDER BY create_time DESC
+    </select>
+
+    <insert id="insert" parameterType="com.example.xiaoqu__wuyeguanliit.entity.User" useGeneratedKeys="true">
+        INSERT INTO user (username, password, real_name, phone, id_card, email, role, status, create_time)
+        VALUES (#{username}, #{password}, #{realName}, #{phone}, #{idCard}, #{email}, #{role}, #{status}, #{createTime})
+    </insert>
+
+    <update id="update" parameterType="com.example.xiaoqu__wuyeguanliit.entity.User">
+        UPDATE user
+        SET real_name = #{realName},
+            phone = #{phone},
+            email = #{email},
+            password = #{password},
+            status = #{status},
+            avatar = #{avatar},
+            last_login_time = #{lastLoginTime}
+        WHERE user_id = #{userId}
+    </update>
+
+    <update id="deleteById" parameterType="int">
+        DELETE FROM user WHERE user_id = #{userId}
+    </update>
+
+    <select id="countByUsername" resultType="int">
+        SELECT COUNT(*) FROM user WHERE username = #{username}
+    </select>
+
+    <select id="countByPhone" resultType="int">
+        SELECT COUNT(*) FROM user WHERE phone = #{phone}
+    </select>
+
+    <select id="countByPhoneExcludeSelf" resultType="int">
+        SELECT COUNT(*) FROM user WHERE phone = #{phone} AND user_id != #{userId}
+    </select>
+
+    <select id="countByIdCard" resultType="int">
+        SELECT COUNT(*) FROM user WHERE id_card = #{idCard}
+    </select>
+
+    <select id="countByIdCardExcludeSelf" resultType="int">
+        SELECT COUNT(*) FROM user WHERE id_card = #{idCard} AND user_id != #{userId}
+    </select>
+
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM user
+    </select>
+
+    <select id="searchByRealName" resultMap="UserResultMap">
+        SELECT * FROM user WHERE real_name LIKE CONCAT('%', #{realName}, '%') ORDER BY create_time DESC
+    </select>
+</mapper>

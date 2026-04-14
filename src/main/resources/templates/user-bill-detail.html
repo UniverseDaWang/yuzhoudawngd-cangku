@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>账单详情 - 小区物业管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin: 0;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-link {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            transition: all 0.3s;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .detail-card {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #667eea;
+        }
+
+        .detail-header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .detail-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .detail-subtitle {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .info-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .info-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .info-value {
+            font-size: 16px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .amount-section {
+            text-align: center;
+            margin: 40px 0;
+        }
+
+        .amount-label {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .amount-value {
+            font-size: 36px;
+            font-weight: bold;
+            color: #e74c3c;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .status-badge.unpaid {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-badge.paid {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .content-section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .content-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            line-height: 1.8;
+            color: #666;
+            font-size: 15px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 40px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-pay {
+            background: #e74c3c;
+        }
+
+        .btn-pay:hover {
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>账单详情</h1>
+        <div class="nav-links">
+            <a href="/user/bill" class="nav-link">返回账单</a>
+            <a href="/user/home" class="nav-link">返回首页</a>
+            <a href="/logout" class="nav-link">退出登录</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="detail-card">
+            <div class="detail-header">
+                <div class="detail-title" th:text="${bill.billType}">账单类型</div>
+                <div class="detail-subtitle" th:text="'账单编号：' + ${bill.billNo}">账单编号</div>
+            </div>
+
+            <div class="amount-section">
+                <div class="amount-label">账单金额</div>
+                <div class="amount-value" th:text="'¥' + ${bill.amount}">¥ 1,200.00</div>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">账单月份</div>
+                    <div class="info-value" th:text="${bill.billPeriod}">2026-03</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">缴费期限</div>
+                    <div class="info-value" th:text="${#temporals.format(bill.dueDate, 'yyyy-MM-dd')}">2026-03-31</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">创建时间</div>
+                    <div class="info-value" th:text="${#temporals.format(bill.createTime, 'yyyy-MM-dd HH:mm:ss')}">2026-03-01 10:00:00</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">账单状态</div>
+                    <div class="info-value" th:text="${bill.status == 'unpaid' ? '未支付' : '已支付'}">未支付</div>
+                </div>
+            </div>
+
+            <div class="content-section">
+                <div class="section-title">账单说明</div>
+                <div class="content-box">
+                    <p th:if="${bill.billType == '物业费'}">
+                        本账单为2026年3月份物业费，包含以下费用：<br>
+                        - 基础物业费：89.50㎡ × 4.00元/㎡/月 = ¥ 358.00<br>
+                        - 公共能耗费：¥ 100.00<br>
+                        - 电梯维护费：¥ 50.00<br>
+                        总计：¥ 508.00
+                    </p>
+                    <p th:if="${bill.billType == '水费'}">
+                        本账单为2026年2月份水费，用水量：17吨，单价：5.00元/吨，总计：¥ 85.00
+                    </p>
+                    <p th:if="${bill.billType == '电费'}">
+                        本账单为2026年2月份电费，用电量：200度，单价：0.60元/度，总计：¥ 120.00
+                    </p>
+                    <p th:if="${bill.billType == '燃气费'}">
+                        本账单为2026年2月份燃气费，用气量：10方，单价：6.50元/方，总计：¥ 65.00
+                    </p>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <a th:if="${bill.status == 'unpaid'}" th:href="@{/user/bill/{id}/pay(id=${bill.billId})" class="btn btn-pay">立即缴费</a>
+                <a href="/user/bill" class="btn btn-secondary">返回账单</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

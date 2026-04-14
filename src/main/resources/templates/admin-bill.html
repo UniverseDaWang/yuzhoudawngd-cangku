@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>缴费管理 - 小区物业管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-link {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            transition: all 0.3s;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .content-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .section-title {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .btn-add {
+            background: #27ae60;
+            color: white;
+            padding: 10px 25px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-add:hover {
+            background: #219a52;
+        }
+
+        .search-form {
+            margin-bottom: 20px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            min-width: 200px;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .filter-select {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            min-width: 150px;
+        }
+
+        .search-btn {
+            padding: 10px 25px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .search-btn:hover {
+            background: #5a6fd6;
+        }
+
+        .search-clear {
+            padding: 10px 20px;
+            background: #6c757d;
+            color: white;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .search-clear:hover {
+            background: #5a6268;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #f8f9fa;
+            color: #333;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        td {
+            color: #666;
+            font-size: 14px;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-badge.unpaid {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-badge.paid {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-badge.overdue {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .amount {
+            font-weight: bold;
+            color: #e74c3c;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #c82333;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin-top: 30px;
+            padding: 20px 0;
+        }
+
+        .pagination-info {
+            color: #666;
+            margin-right: 10px;
+        }
+
+        .pagination-btn {
+            padding: 6px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            color: #333;
+            text-decoration: none;
+            background: #fff;
+            transition: all 0.3s;
+        }
+
+        .pagination-btn:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .pagination-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .pagination-btn.disabled {
+            color: #ccc;
+            pointer-events: none;
+            border-color: #eee;
+            background: #f5f5f5;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>缴费管理</h1>
+        <div class="nav-links">
+            <a href="/admin/dashboard" class="nav-link">返回首页</a>
+            <a href="/logout" class="nav-link">退出登录</a>
+        </div>
+    </div>
+
+    <div class="content-card">
+        <div class="top-bar">
+            <div class="section-title">账单列表</div>
+            <a href="/admin/bill/create" class="btn-add">+ 生成账单</a>
+        </div>
+
+        <form th:action="@{/admin/bill}" method="get" class="search-form">
+            <div class="search-box">
+                <input type="text" name="keyword" class="search-input" placeholder="请输入账单编号/类型搜索" th:value="${keyword != null ? keyword : ''}">
+                <select name="status" class="filter-select">
+                        <option value="">全部状态</option>
+                        <option value="unpaid" th:selected="${status == 'unpaid'}">未缴费</option>
+                        <option value="paid" th:selected="${status == 'paid'}">已缴费</option>
+                        <option value="overdue" th:selected="${status == 'overdue'}">逾期</option>
+                    </select>
+                <button type="submit" class="search-btn">搜索</button>
+                <a th:href="@{/admin/bill}" th:if="${(keyword != null and !keyword.isEmpty()) or (status != null and !status.isEmpty())}" class="search-clear">清除</a>
+            </div>
+        </form>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 50px;"><input type="checkbox" id="selectAll" onclick="toggleSelectAll()"></th>
+                        <th>账单编号</th>
+                        <th>业主ID</th>
+                        <th>账单类型</th>
+                        <th>账单周期</th>
+                        <th>金额(元)</th>
+                        <th>状态</th>
+                        <th>到期日期</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="bill : ${bills}">
+                        <td><input type="checkbox" class="bill-checkbox" th:value="${bill.billId}" th:disabled="${bill.status == 'paid'}"></td>
+                        <td th:text="${bill.billNo}">账单编号</td>
+                        <td th:text="${bill.userId}">业主ID</td>
+                        <td th:text="${bill.billType}">账单类型</td>
+                        <td th:text="${bill.billPeriod}">账单周期</td>
+                        <td class="amount" th:text="${'¥' + bill.amount}">金额</td>
+                        <td>
+                            <span class="status-badge"
+                                  th:classappend="${bill.status == 'unpaid' ? 'unpaid' : (bill.status == 'overdue' ? 'overdue' : 'paid')}"
+                                  th:text="${bill.status == 'unpaid' ? '未缴费' : (bill.status == 'overdue' ? '逾期' : '已缴费')}">状态</span>
+                        </td>
+                        <td th:text="${bill.dueDate != null ? #temporals.format(bill.dueDate, 'yyyy-MM-dd') : '--'}">到期日期</td>
+                        <td>
+                            <form th:action="@{/admin/bill/{id}/delete(id=${bill.billId})}"
+                                  method="get" style="display: inline;"
+                                  onsubmit="return confirm('确定要删除该账单吗？');">
+                                <button type="submit" class="btn-small btn-delete">删除</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div th:if="${not #lists.isEmpty(bills)}" class="pagination">
+            <span class="pagination-info">共 [[${total}]] 条记录，第 [[${currentPage}]]/[[${totalPages}]] 页</span>
+            <a th:href="@{/admin/bill(page=1,keyword=${keyword},status=${status})}" class="pagination-btn">首页</a>
+            <a th:href="@{/admin/bill(page=${currentPage - 1},keyword=${keyword},status=${status})}" 
+               th:classappend="${currentPage <= 1} ? 'disabled'" 
+               class="pagination-btn">上一页</a>
+            
+            <span th:each="i : ${#numbers.sequence(1, totalPages)}" th:if="${totalPages <= 10 || (i >= currentPage - 2 && i <= currentPage + 2) || i == 1 || i == totalPages}">
+                <a th:href="@{/admin/bill(page=${i},keyword=${keyword},status=${status})}" 
+                   th:classappend="${i == currentPage} ? 'active'" 
+                   class="pagination-btn">[[${i}]]</a>
+            </span>
+            
+            <a th:href="@{/admin/bill(page=${currentPage + 1},keyword=${keyword},status=${status})}" 
+               th:classappend="${currentPage >= totalPages} ? 'disabled'" 
+               class="pagination-btn">下一页</a>
+            <a th:href="@{/admin/bill(page=${totalPages},keyword=${keyword},status=${status})}" class="pagination-btn">尾页</a>
+        </div>
+
+        <div th:if="${#lists.isEmpty(bills)}" class="empty-state">
+            <div class="empty-state-icon">💰</div>
+            <p>暂无账单信息</p>
+            <a href="/admin/bill/create" class="btn-add" style="margin-top: 20px; display: inline-block;">生成第一个账单</a>
+        </div>
+    </div>
+
+    <script>
+        function toggleSelectAll() {
+            const selectAll = document.getElementById('selectAll');
+            const checkboxes = document.querySelectorAll('.bill-checkbox:not(:disabled)');
+            checkboxes.forEach(cb => cb.checked = selectAll.checked);
+        }
+
+        function batchPay() {
+            const checkboxes = document.querySelectorAll('.bill-checkbox:checked');
+            if (checkboxes.length === 0) {
+                alert('请选择要缴费的账单');
+                return;
+            }
+
+            const billIds = Array.from(checkboxes).map(cb => cb.value);
+            if (confirm('确定要缴费 ' + billIds.length + ' 个账单吗？')) {
+                fetch('/admin/bill/batch-pay', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(billIds)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('缴费成功！');
+                        location.reload();
+                    } else {
+                        alert('缴费失败：' + data.message);
+                    }
+                })
+                .catch(error => {
+                    alert('请求失败：' + error);
+                });
+            }
+        }
+    </script>
+</body>
+</html>

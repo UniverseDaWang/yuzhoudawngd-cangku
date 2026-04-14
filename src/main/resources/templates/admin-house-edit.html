@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>修改房屋 - 小区物业管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-link {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            transition: all 0.3s;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-title {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .form-label .required {
+            color: #dc3545;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px 20px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .btn-submit {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-submit:hover {
+            background: #5a6fd6;
+        }
+
+        .btn-back {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-back:hover {
+            background: #5a6268;
+        }
+
+        .status-group {
+            display: flex;
+            gap: 20px;
+        }
+
+        .status-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-option input {
+            width: 18px;
+            height: 18px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>修改房屋</h1>
+        <div class="nav-links">
+            <a href="/admin/house" class="nav-link">返回列表</a>
+            <a href="/logout" class="nav-link">退出登录</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="form-card">
+            <div class="form-title">房屋信息</div>
+
+            <form th:action="@{/admin/house/{id}/edit(id=${house.houseId})}" method="post" enctype="multipart/form-data">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">
+                            <span class="required">*</span> 楼栋号
+                        </label>
+                        <input type="text" name="buildingNo" class="form-input" required th:value="${house.buildingNo}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">
+                            <span class="required">*</span> 单元号
+                        </label>
+                        <input type="text" name="unitNo" class="form-input" required th:value="${house.unitNo}">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">
+                            <span class="required">*</span> 房间号
+                        </label>
+                        <input type="text" name="roomNo" class="form-input" required th:value="${house.roomNo}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">
+                            <span class="required">*</span> 建筑面积(平方米)
+                        </label>
+                        <input type="number" step="0.01" name="area" class="form-input" required th:value="${house.area}">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <span class="required">*</span> 房屋类型
+                    </label>
+                    <select name="houseType" class="form-select" required>
+                        <option value="">请选择房屋类型</option>
+                        <option value="一居室" th:selected="${house.houseType == '一居室'}">一居室</option>
+                        <option value="二居室" th:selected="${house.houseType == '二居室'}">二居室</option>
+                        <option value="三居室" th:selected="${house.houseType == '三居室'}">三居室</option>
+                        <option value="四居室" th:selected="${house.houseType == '四居室'}">四居室</option>
+                        <option value="五居室" th:selected="${house.houseType == '五居室'}">五居室</option>
+                        <option value="别墅" th:selected="${house.houseType == '别墅'}">别墅</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">所属业主</label>
+                    <select name="userId" class="form-select">
+                        <option value="">暂未绑定业主</option>
+                        <option th:each="user : ${users}" th:value="${user.userId}" th:text="${user.realName}" th:selected="${user.userId == house.userId}">业主姓名</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <span class="required">*</span> 入住状态
+                    </label>
+                    <div class="status-group">
+                        <label class="status-option">
+                            <input type="radio" name="status" value="1" th:checked="${house.status == 1}">
+                            已入住
+                        </label>
+                        <label class="status-option">
+                            <input type="radio" name="status" value="0" th:checked="${house.status == 0}">
+                            未入住
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">房屋照片</label>
+                    <input type="file" name="photoFile" class="form-input" accept="image/*" onchange="previewPhoto(this)">
+                    <div id="photoPreview" style="margin-top: 10px;">
+                        <img th:if="${house.photo}" th:src="@{${house.photo}}" style="max-width: 200px; max-height: 200px; border-radius: 8px;">
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <a href="/admin/house" class="btn btn-back">取消</a>
+                    <button type="submit" class="btn btn-submit">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function previewPhoto(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('photoPreview').innerHTML = '<img src="' + e.target.result + '" style="max-width: 200px; max-height: 200px; border-radius: 8px;">';
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+</body>
+</html>

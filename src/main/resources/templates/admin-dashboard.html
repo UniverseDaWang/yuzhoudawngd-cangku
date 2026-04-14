@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理员仪表盘 - 小区物业管理系统</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@3.3.4/dist/vue.global.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.6.0/dist/axios.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            height: 100vh;
+            width: 100%;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #1a237e 0%, #2c3e50 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
+            z-index: 100;
+            animation: slideInLeft 0.5s ease-out;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .sidebar-header {
+            padding: 30px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-header h2 {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-header p {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .nav-menu {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 0;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 18px 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+            text-decoration: none;
+            color: white;
+            margin-bottom: 5px;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-left-color: rgba(255, 255, 255, 0.5);
+            transform: translateX(5px);
+        }
+
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.2);
+            border-left-color: #3498db;
+            font-weight: bold;
+        }
+
+        .nav-icon {
+            font-size: 24px;
+            margin-right: 15px;
+            width: 30px;
+            text-align: center;
+        }
+
+        .nav-text {
+            font-size: 15px;
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logout-btn {
+            width: 100%;
+            background: rgba(239, 68, 68, 0.8);
+            color: white;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .logout-btn:hover {
+            background: rgba(239, 68, 68, 1);
+            transform: translateY(-2px);
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .top-bar {
+            background: white;
+            padding: 20px 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: slideDown 0.5s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #1a237e 0%, #2c3e50 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            font-weight: bold;
+        }
+
+        .user-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .user-role {
+            font-size: 14px;
+            color: #999;
+        }
+
+        .current-time {
+            font-size: 14px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .content-area {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+
+        .dashboard-header {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .dashboard-header h1 {
+            font-size: 32px;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .dashboard-header p {
+            font-size: 16px;
+            color: #666;
+            line-height: 1.8;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+            animation: fadeInUp 0.5s ease-out;
+            animation-delay: 0.1s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .stat-title {
+            font-size: 14px;
+            color: #666;
+            font-weight: bold;
+        }
+
+        .stat-icon {
+            font-size: 28px;
+        }
+
+        .stat-value {
+            font-size: 42px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #999;
+        }
+
+        .stat-blue {
+            border-top: 4px solid #3498db;
+        }
+
+        .stat-green {
+            border-top: 4px solid #10b981;
+        }
+
+        .stat-yellow {
+            border-top: 4px solid #f59e0b;
+        }
+
+        .stat-orange {
+            border-top: 4px solid #f97316;
+        }
+
+        .stat-red {
+            border-top: 4px solid #ef4444;
+        }
+
+        .stat-purple {
+            border-top: 4px solid #8b5cf6;
+        }
+
+        .quick-actions {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            animation: fadeInUp 0.5s ease-out;
+            animation-delay: 0.2s;
+        }
+
+        .quick-actions h2 {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .action-card {
+            background: linear-gradient(135deg, #1a237e 0%, #2c3e50 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-decoration: none;
+            transition: all 0.3s;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(26, 54, 93, 0.4);
+        }
+
+        .action-icon {
+            font-size: 36px;
+            margin-bottom: 15px;
+        }
+
+        .action-title {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div id="pendingOrders" th:text="${pendingOrders}" style="display: none;">0</div>
+    <div id="processingOrders" th:text="${processingOrders}" style="display: none;">0</div>
+    <div id="completedOrders" th:text="${completedOrders}" style="display: none;">0</div>
+    <div id="totalUsers" th:text="${totalUsers}" style="display: none;">0</div>
+    <div id="totalHouses" th:text="${totalHouses}" style="display: none;">0</div>
+    <div id="totalAnnouncements" th:text="${announcements.size()}" style="display: none;">0</div>
+    <div id="isSuperAdmin" th:text="${isSuperAdmin}" style="display: none;">0</div>
+    
+    <div id="app">
+        <div class="app-container">
+            <div class="sidebar">
+                <div class="sidebar-header">
+                    <h2>物业管理</h2>
+                    <p>管理员系统</p>
+                </div>
+                
+                <div class="nav-menu">
+                    <a v-for="item in navItems" 
+                       :key="item.id"
+                       :href="item.link" 
+                       :class="['nav-item', { active: item.active }]">
+                        <span class="nav-icon">{{ item.icon }}</span>
+                        <span class="nav-text">{{ item.title }}</span>
+                    </a>
+                </div>
+
+                <div class="sidebar-footer">
+                    <a href="/logout" class="logout-btn">
+                        <span>🚪</span>
+                        <span>退出登录</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="main-content">
+                <div class="top-bar">
+                    <div class="user-info">
+                        <img th:if="${session.admin.avatar != null and session.admin.avatar != ''}" 
+                             th:src="${session.admin.avatar}" 
+                             style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover;">
+                        <div th:unless="${session.admin.avatar != null and session.admin.avatar != ''}" 
+                             class="user-avatar">
+                            <span th:text="${session.admin.realName != null ? session.admin.realName.substring(0,1) : 'A'}"></span>
+                        </div>
+                        <div class="user-details">
+                            <span class="user-name" th:text="${session.admin.realName != null ? session.admin.realName : '管理员'}"></span>
+                            <span class="user-role">系统管理员</span>
+                        </div>
+                    </div>
+                    <div class="current-time">{{ currentTime }}</div>
+                </div>
+
+                <div class="content-area">
+                    <div v-if="loading" class="loading">
+                        <div class="spinner"></div>
+                        <p>加载中...</p>
+                    </div>
+
+                    <div v-else>
+                        <div class="dashboard-header">
+                            <h1>欢迎回来，管理员！</h1>
+                            <p>这里是您的管理控制台。您可以查看系统统计数据、处理工单请求、管理用户信息和发布公告通知。</p>
+                        </div>
+
+                        <div class="stats-grid">
+                            <div v-for="stat in stats" 
+                                 :key="stat.id" 
+                                 :class="['stat-card', 'stat-' + stat.color]">
+                                <div class="stat-header">
+                                    <span class="stat-title">{{ stat.title }}</span>
+                                    <span class="stat-icon">{{ stat.icon }}</span>
+                                </div>
+                                <div class="stat-value">{{ stat.value }}</div>
+                                <div class="stat-label">{{ stat.label }}</div>
+                            </div>
+                        </div>
+
+                        <div class="quick-actions">
+                            <h2>快捷操作</h2>
+                            <div class="actions-grid">
+                                <a v-for="action in quickActions" 
+                                   :key="action.id"
+                                   :href="action.link" 
+                                   class="action-card">
+                                    <span class="action-icon">{{ action.icon }}</span>
+                                    <span class="action-title">{{ action.title }}</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { createApp, ref, reactive, onMounted, onUnmounted } = Vue;
+
+        createApp({
+            setup() {
+                const loading = ref(true);
+                const currentTime = ref('');
+                const activeNavId = ref(1);
+                
+                const navItems = ref([
+                    {
+                        id: 1,
+                        icon: '📊',
+                        title: '仪表盘',
+                        link: '/admin/dashboard',
+                        active: true
+                    },
+                    {
+                        id: 2,
+                        icon: '🔧',
+                        title: '工单管理',
+                        link: '/admin/work-order',
+                        active: false
+                    },
+                    {
+                        id: 3,
+                        icon: '👥',
+                        title: '业主管理',
+                        link: '/admin/owner',
+                        active: false
+                    },
+                    {
+                        id: 4,
+                        icon: '🏠',
+                        title: '房屋管理',
+                        link: '/admin/house',
+                        active: false
+                    },
+                    {
+                        id: 5,
+                        icon: '💬',
+                        title: '投诉建议',
+                        link: '/admin/complaint',
+                        active: false
+                    },
+                    {
+                        id: 6,
+                        icon: '📢',
+                        title: '公告管理',
+                        link: '/admin/announcement',
+                        active: false
+                    },
+                    {
+                        id: 7,
+                        icon: '💰',
+                        title: '缴费管理',
+                        link: '/admin/bill',
+                        active: false
+                    },
+                    {
+                        id: 8,
+                        icon: '🏢',
+                        title: '设施设备',
+                        link: '/admin/facility',
+                        active: false
+                    },
+                    {
+                        id: 9,
+                        icon: '👨‍💼',
+                        title: '管理员管理',
+                        link: '/admin/admin',
+                        active: false
+                    },
+                    {
+                        id: 10,
+                        icon: '💰',
+                        title: '费用设置',
+                        link: '/admin/fee-setting',
+                        active: false
+                    },
+                    {
+                        id: 11,
+                        icon: '👤',
+                        title: '个人信息',
+                        link: '/admin/profile',
+                        active: false
+                    }
+                ]);
+
+                const stats = ref([
+                    { id: 1, title: '待处理工单', value: 0, icon: '⏰', color: 'yellow', label: '工单' },
+                    { id: 2, title: '处理中工单', value: 0, icon: '🔧', color: 'blue', label: '工单' },
+                    { id: 3, title: '已完成工单', value: 0, icon: '✅', color: 'green', label: '工单' },
+                    { id: 4, title: '用户总数', value: 0, icon: '👥', color: 'purple', label: '用户' },
+                    { id: 5, title: '房屋总数', value: 0, icon: '🏠', color: 'orange', label: '房屋' },
+                    { id: 6, title: '公告总数', value: 0, icon: '📢', color: 'red', label: '公告' }
+                ]);
+
+                const quickActions = ref([
+                    {
+                        id: 1,
+                        icon: '➕',
+                        title: '新建工单',
+                        link: '/admin/work-order/create'
+                    },
+                    {
+                        id: 2,
+                        icon: '📢',
+                        title: '发布公告',
+                        link: '/admin/announcement/create'
+                    },
+                    {
+                        id: 3,
+                        icon: '👥',
+                        title: '添加用户',
+                        link: '/admin/user/create'
+                    },
+                    {
+                        id: 4,
+                        icon: '🏠',
+                        title: '添加房屋',
+                        link: '/admin/house/create'
+                    }
+                ]);
+
+                const updateTime = () => {
+                    const now = new Date();
+                    currentTime.value = now.toLocaleString('zh-CN', {
+                        year: 'numeric',
+                        month: '2-digit',
+                        day: '2-digit',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit',
+                        weekday: 'long'
+                    });
+                };
+
+                const loadStats = () => {
+                    try {
+                        const pendingOrdersElement = document.getElementById('pendingOrders');
+                        const processingOrdersElement = document.getElementById('processingOrders');
+                        const completedOrdersElement = document.getElementById('completedOrders');
+                        const totalUsersElement = document.getElementById('totalUsers');
+                        const totalHousesElement = document.getElementById('totalHouses');
+                        const totalAnnouncementsElement = document.getElementById('totalAnnouncements');
+
+                        if (pendingOrdersElement) {
+                            stats.value[0].value = parseInt(pendingOrdersElement.textContent) || 0;
+                        }
+                        if (processingOrdersElement) {
+                            stats.value[1].value = parseInt(processingOrdersElement.textContent) || 0;
+                        }
+                        if (completedOrdersElement) {
+                            stats.value[2].value = parseInt(completedOrdersElement.textContent) || 0;
+                        }
+                        if (totalUsersElement) {
+                            stats.value[3].value = parseInt(totalUsersElement.textContent) || 0;
+                        }
+                        if (totalHousesElement) {
+                            stats.value[4].value = parseInt(totalHousesElement.textContent) || 0;
+                        }
+                        if (totalAnnouncementsElement) {
+                            stats.value[5].value = parseInt(totalAnnouncementsElement.textContent) || 0;
+                        }
+                    } catch (err) {
+                        console.error('加载统计数据失败:', err);
+                    }
+                };
+
+                let timeInterval;
+                const isSuperAdmin = ref(0);
+
+                onMounted(() => {
+                    updateTime();
+                    timeInterval = setInterval(updateTime, 1000);
+
+                    try {
+                        const isSuperAdminElement = document.getElementById('isSuperAdmin');
+                        if (isSuperAdminElement) {
+                            isSuperAdmin.value = parseInt(isSuperAdminElement.textContent) || 0;
+                            if (isSuperAdmin.value !== 1) {
+                                navItems.value = navItems.value.filter(item => item.id !== 9 && item.id !== 10);
+                            }
+                        }
+                    } catch (err) {
+                        console.error('获取超级管理员状态失败:', err);
+                    }
+
+                    setTimeout(() => {
+                        loading.value = false;
+                        loadStats();
+                    }, 500);
+                });
+
+                onUnmounted(() => {
+                    if (timeInterval) {
+                        clearInterval(timeInterval);
+                    }
+                });
+
+                return {
+                    loading,
+                    currentTime,
+                    navItems,
+                    stats,
+                    quickActions,
+                    isSuperAdmin
+                };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>

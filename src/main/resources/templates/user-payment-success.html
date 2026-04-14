@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>支付成功 - 小区物业管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .success-card {
+            background: white;
+            border-radius: 20px;
+            padding: 60px 40px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            border-left: 5px solid #2ecc71;
+        }
+
+        .success-icon {
+            font-size: 120px;
+            margin-bottom: 30px;
+        }
+
+        .success-title {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2ecc71;
+            margin-bottom: 20px;
+        }
+
+        .success-message {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 40px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .info-item {
+            text-align: left;
+        }
+
+        .info-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 40px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="success-card">
+            <div class="success-icon">✅</div>
+            <h1 class="success-title">支付成功</h1>
+            <p class="success-message">
+                您的缴费已成功完成，感谢您的配合！
+            </p>
+            
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">缴费金额</div>
+                    <div class="info-value">¥ 1,200.00</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">缴费时间</div>
+                    <div class="info-value" th:text="${#temporals.format(#dates.createNow(), 'yyyy-MM-dd HH:mm:ss')}">2026-03-31 10:30:00</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">缴费方式</div>
+                    <div class="info-value">微信支付</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">交易单号</div>
+                    <div class="info-value">WX20260331123456789</div>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <a href="/user/payment-history" class="btn">查看缴费记录</a>
+                <a href="/user/home" class="btn btn-secondary">返回首页</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

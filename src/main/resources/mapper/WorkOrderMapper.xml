@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.xiaoqu__wuyeguanliit.mapper.WorkOrderMapper">
+    <resultMap id="WorkOrderResultMap" type="com.example.xiaoqu__wuyeguanliit.entity.WorkOrder">
+        <id property="orderId" column="order_id"/>
+        <result property="orderNo" column="order_no"/>
+        <result property="userId" column="user_id"/>
+        <result property="houseId" column="house_id"/>
+        <result property="adminId" column="admin_id"/>
+        <result property="facilityId" column="facility_id"/>
+        <result property="title" column="title"/>
+        <result property="description" column="description"/>
+        <result property="type" column="type"/>
+        <result property="priority" column="priority"/>
+        <result property="status" column="status"/>
+        <result property="phone" column="phone"/>
+        <result property="imageUrls" column="image_urls"/>
+        <result property="submitTime" column="submit_time"/>
+        <result property="assignTime" column="assign_time"/>
+        <result property="completeTime" column="complete_time"/>
+        <result property="feedback" column="feedback"/>
+        <result property="rating" column="rating"/>
+        <result property="evaluateTime" column="evaluate_time"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.example.xiaoqu__wuyeguanliit.entity.WorkOrder" useGeneratedKeys="true">
+        INSERT INTO work_order (order_no, user_id, house_id, title, description, type, priority, status, phone, submit_time)
+        VALUES (#{orderNo}, #{userId}, #{houseId}, #{title}, #{description}, #{type}, #{priority}, #{status}, #{phone}, #{submitTime})
+    </insert>
+
+    <update id="update" parameterType="com.example.xiaoqu__wuyeguanliit.entity.WorkOrder">
+        UPDATE work_order
+        SET admin_id = #{adminId}, status = #{status}, assign_time = #{assignTime}, complete_time = #{completeTime}, feedback = #{feedback}, rating = #{rating}, evaluate_time = #{evaluateTime}
+        WHERE order_id = #{orderId}
+    </update>
+
+    <select id="selectById" resultMap="WorkOrderResultMap">
+        SELECT * FROM work_order WHERE order_id = #{orderId}
+    </select>
+
+    <select id="selectByUserId" resultMap="WorkOrderResultMap">
+        SELECT * FROM work_order WHERE user_id = #{userId} ORDER BY submit_time DESC
+    </select>
+
+    <select id="selectAll" resultMap="WorkOrderResultMap">
+        SELECT * FROM work_order ORDER BY submit_time DESC
+    </select>
+
+    <delete id="deleteById">
+        DELETE FROM work_order WHERE order_id = #{orderId}
+    </delete>
+
+    <select id="selectByStatus" resultMap="WorkOrderResultMap">
+        SELECT * FROM work_order WHERE status = #{status} ORDER BY submit_time DESC
+    </select>
+
+    <select id="countByStatus" resultType="int">
+        SELECT COUNT(*) FROM work_order WHERE status = #{status}
+    </select>
+
+    <select id="countByUserIdAndStatus" resultType="int">
+        SELECT COUNT(*) FROM work_order WHERE user_id = #{userId} AND status = #{status}
+    </select>
+</mapper>

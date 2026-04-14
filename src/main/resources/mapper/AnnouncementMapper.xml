@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.xiaoqu__wuyeguanliit.mapper.AnnouncementMapper">
+    <resultMap id="AnnouncementResultMap" type="com.example.xiaoqu__wuyeguanliit.entity.Announcement">
+        <id property="announceId" column="announce_id"/>
+        <result property="adminId" column="admin_id"/>
+        <result property="title" column="title"/>
+        <result property="content" column="content"/>
+        <result property="priority" column="priority"/>
+        <result property="publishTime" column="publish_time"/>
+        <result property="expireTime" column="expire_time"/>
+        <result property="viewCount" column="view_count"/>
+        <result property="targetType" column="target_type"/>
+        <result property="targetBuildings" column="target_buildings"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.example.xiaoqu__wuyeguanliit.entity.Announcement" useGeneratedKeys="true">
+        INSERT INTO announcement (admin_id, title, content, priority, publish_time, target_type, target_buildings)
+        VALUES (#{adminId}, #{title}, #{content}, #{priority}, #{publishTime}, #{targetType}, #{targetBuildings})
+    </insert>
+
+    <update id="update" parameterType="com.example.xiaoqu__wuyeguanliit.entity.Announcement">
+        UPDATE announcement
+        SET title = #{title}, content = #{content}, priority = #{priority}, expire_time = #{expireTime}, view_count = #{viewCount}, target_type = #{targetType}
+        WHERE announce_id = #{announceId}
+    </update>
+
+    <select id="selectById" resultMap="AnnouncementResultMap">
+        SELECT * FROM announcement WHERE announce_id = #{announceId}
+    </select>
+
+    <select id="selectAll" resultMap="AnnouncementResultMap">
+        SELECT * FROM announcement ORDER BY publish_time DESC
+    </select>
+
+    <select id="selectByTargetType" resultMap="AnnouncementResultMap">
+        SELECT * FROM announcement WHERE target_type = #{targetType} ORDER BY publish_time DESC
+    </select>
+
+    <delete id="deleteById" parameterType="int">
+        DELETE FROM announcement WHERE announce_id = #{announceId}
+    </delete>
+
+    <select id="searchAnnouncements" resultMap="AnnouncementResultMap">
+        SELECT * FROM announcement
+        WHERE title LIKE CONCAT('%', #{keyword}, '%')
+           OR content LIKE CONCAT('%', #{keyword}, '%')
+        ORDER BY publish_time DESC
+    </select>
+</mapper>

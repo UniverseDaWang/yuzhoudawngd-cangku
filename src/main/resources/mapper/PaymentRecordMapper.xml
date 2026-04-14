@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.xiaoqu__wuyeguanliit.mapper.PaymentRecordMapper">
+    <insert id="insert" parameterType="com.example.xiaoqu__wuyeguanliit.entity.PaymentRecord" useGeneratedKeys="true">
+        INSERT INTO payment_record (bill_id, user_id, amount, payment_method, transaction_id, status, create_time, pay_time)
+        VALUES (#{billId}, #{userId}, #{amount}, #{paymentMethod}, #{transactionId}, #{status}, #{createTime}, #{payTime})
+    </insert>
+
+    <select id="selectById" resultType="com.example.xiaoqu__wuyeguanliit.entity.PaymentRecord">
+        SELECT * FROM payment_record WHERE payment_id = #{paymentId}
+    </select>
+
+    <select id="selectByBillId" resultType="com.example.xiaoqu__wuyeguanliit.entity.PaymentRecord">
+        SELECT * FROM payment_record WHERE bill_id = #{billId}
+    </select>
+
+    <update id="update" parameterType="com.example.xiaoqu__wuyeguanliit.entity.PaymentRecord">
+        UPDATE payment_record
+        SET transaction_id = #{transactionId},
+            status = #{status},
+            pay_time = #{payTime}
+        WHERE payment_id = #{paymentId}
+    </update>
+</mapper>

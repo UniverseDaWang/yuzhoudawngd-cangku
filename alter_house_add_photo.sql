@@ -1,0 +1,1 @@
+ALTER TABLE house ADD COLUMN photo VARCHAR(500);

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系统设置 - 小区物业管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-link {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            transition: all 0.3s;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .content-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .section-title {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .filter-select {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            min-width: 150px;
+        }
+
+        .config-section {
+            margin-bottom: 30px;
+        }
+
+        .config-section-title {
+            font-size: 16px;
+            color: #667eea;
+            margin-bottom: 15px;
+            padding-left: 10px;
+            border-left: 3px solid #667eea;
+        }
+
+        .config-item {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .config-info {
+            flex: 1;
+        }
+
+        .config-name {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .config-desc {
+            font-size: 13px;
+            color: #999;
+            margin-bottom: 5px;
+        }
+
+        .config-value {
+            font-size: 14px;
+            color: #667eea;
+            font-weight: 500;
+            background: white;
+            padding: 5px 12px;
+            border-radius: 6px;
+            border: 1px solid #eee;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            text-decoration: none;
+            transition: all 0.3s;
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-small:hover {
+            background: #5a6fd6;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>系统设置</h1>
+        <div class="nav-links">
+            <a href="/admin/dashboard" class="nav-link">返回首页</a>
+            <a href="/logout" class="nav-link">退出登录</a>
+        </div>
+    </div>
+
+    <div class="content-card">
+        <div class="section-title">配置列表</div>
+
+        <div class="filter-bar">
+            <select class="filter-select" onchange="location.href='/admin/settings?type=' + this.value">
+                <option value="">全部配置</option>
+                <option value="basic" th:selected="${type == 'basic'}">基础设置</option>
+                <option value="fee" th:selected="${type == 'fee'}">费用设置</option>
+            </select>
+        </div>
+
+        <div th:if="${#lists.isEmpty(configs)}" class="empty-state">
+            <div class="empty-state-icon">⚙️</div>
+            <p>暂无配置信息</p>
+        </div>
+
+        <div class="config-section" th:if="${not #lists.isEmpty(configs)}">
+            <div class="config-item" th:each="config : ${configs}">
+                <div class="config-info">
+                    <div class="config-name" th:text="${config.description}">配置名称</div>
+                    <div class="config-desc" th:text="${'配置键: ' + config.configKey}">配置键</div>
+                    <div class="config-value" th:text="${config.configValue}">配置值</div>
+                </div>
+                <a th:href="@{/admin/settings/edit/{id}(id=${config.configId})}" class="btn-small">修改</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.xiaoqu__wuyeguanliit.mapper.SystemConfigMapper">
+    <resultMap id="SystemConfigResultMap" type="com.example.xiaoqu__wuyeguanliit.entity.SystemConfig">
+        <id property="configId" column="config_id"/>
+        <result property="configKey" column="config_key"/>
+        <result property="configValue" column="config_value"/>
+        <result property="configType" column="config_type"/>
+        <result property="description" column="description"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <select id="selectAll" resultMap="SystemConfigResultMap">
+        SELECT * FROM system_config ORDER BY config_type, config_id
+    </select>
+
+    <select id="selectById" resultMap="SystemConfigResultMap">
+        SELECT * FROM system_config WHERE config_id = #{configId}
+    </select>
+
+    <select id="selectByKey" resultMap="SystemConfigResultMap">
+        SELECT * FROM system_config WHERE config_key = #{configKey}
+    </select>
+
+    <select id="selectByType" resultMap="SystemConfigResultMap">
+        SELECT * FROM system_config WHERE config_type = #{configType} ORDER BY config_id
+    </select>
+
+    <insert id="insert" parameterType="com.example.xiaoqu__wuyeguanliit.entity.SystemConfig">
+        INSERT INTO system_config (config_key, config_value, config_type, description)
+        VALUES (#{configKey}, #{configValue}, #{configType}, #{description})
+    </insert>
+
+    <update id="update" parameterType="com.example.xiaoqu__wuyeguanliit.entity.SystemConfig">
+        UPDATE system_config
+        SET config_value = #{configValue}, description = #{description}
+        WHERE config_id = #{configId}
+    </update>
+
+    <delete id="deleteById" parameterType="int">
+        DELETE FROM system_config WHERE config_id = #{configId}
+    </delete>
+</mapper>

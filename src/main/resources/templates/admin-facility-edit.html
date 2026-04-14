@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>修改设施 - 小区物业管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-link {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            transition: all 0.3s;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-title {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .form-label .required {
+            color: #dc3545;
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px 20px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .btn-submit {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-submit:hover {
+            background: #5a6fd6;
+        }
+
+        .btn-back {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-back:hover {
+            background: #5a6268;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>修改设施</h1>
+        <div class="nav-links">
+            <a href="/admin/facility" class="nav-link">返回列表</a>
+            <a href="/logout" class="nav-link">退出登录</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="form-card">
+            <div class="form-title">设施信息</div>
+
+            <form th:action="@{/admin/facility/{id}/edit(id=${facility.facilityId})}" method="post" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label class="form-label">
+                        <span class="required">*</span> 设施名称
+                    </label>
+                    <input type="text" name="facilityName" class="form-input" required th:value="${facility.facilityName}">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">设施类型</label>
+                    <select name="type" class="form-select">
+                        <option value="">请选择设施类型</option>
+                        <option value="电梯" th:selected="${facility.type == '电梯'}">电梯</option>
+                        <option value="健身设施" th:selected="${facility.type == '健身设施'}">健身设施</option>
+                        <option value="游乐设施" th:selected="${facility.type == '游乐设施'}">游乐设施</option>
+                        <option value="消防设施" th:selected="${facility.type == '消防设施'}">消防设施</option>
+                        <option value="监控设备" th:selected="${facility.type == '监控设备'}">监控设备</option>
+                        <option value="门禁系统" th:selected="${facility.type == '门禁系统'}">门禁系统</option>
+                        <option value="照明设施" th:selected="${facility.type == '照明设施'}">照明设施</option>
+                        <option value="其他" th:selected="${facility.type == '其他'}">其他</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">位置</label>
+                    <input type="text" name="location" class="form-input" th:value="${facility.location}">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">状态</label>
+                    <select name="status" class="form-select">
+                        <option value="正常" th:selected="${facility.status == '正常'}">正常</option>
+                        <option value="维护中" th:selected="${facility.status == '维护中'}">维护中</option>
+                        <option value="故障" th:selected="${facility.status == '故障'}">故障</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">描述</label>
+                    <textarea name="description" class="form-textarea" th:text="${facility.description}"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">设施照片</label>
+                    <input type="file" name="photoFile" class="form-input" accept="image/*" onchange="previewPhoto(this)">
+                    <div id="photoPreview" style="margin-top: 10px;">
+                        <img th:if="${facility.photo}" th:src="@{${facility.photo}}" style="max-width: 200px; max-height: 200px; border-radius: 8px;">
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <a href="/admin/facility" class="btn btn-back">取消</a>
+                    <button type="submit" class="btn btn-submit">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function previewPhoto(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('photoPreview').innerHTML = '<img src="' + e.target.result + '" style="max-width: 200px; max-height: 200px; border-radius: 8px;">';
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+</body>
+</html>

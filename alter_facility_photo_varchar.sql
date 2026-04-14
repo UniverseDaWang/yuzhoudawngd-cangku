@@ -1,0 +1,1 @@
+ALTER TABLE facility MODIFY COLUMN photo VARCHAR(500);

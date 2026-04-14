@@ -1,0 +1,258 @@
+
+-- =====================================================
+-- 基于SpringBoot的物业管理系统 - 完整数据库脚本
+-- 数据库名: property_management
+-- 字符集: utf8mb4
+-- 排序规则: utf8mb4_unicode_ci
+-- =====================================================
+
+-- 创建数据库（如果不存在）
+CREATE DATABASE IF NOT EXISTS `property_management`
+DEFAULT CHARACTER SET utf8mb4
+COLLATE utf8mb4_unicode_ci;
+
+USE `property_management`;
+
+-- =====================================================
+-- 1. 用户表 (user) - 业主信息管理
+-- =====================================================
+DROP TABLE IF EXISTS `user`;
+CREATE TABLE `user` (
+    `user_id` INT PRIMARY KEY AUTO_INCREMENT COMMENT '用户ID',
+    `username` VARCHAR(50) NOT NULL UNIQUE COMMENT '用户名',
+    `password` VARCHAR(255) NOT NULL COMMENT '密码（加密存储）',
+    `real_name` VARCHAR(50) NOT NULL COMMENT '真实姓名',
+    `phone` VARCHAR(20) NOT NULL COMMENT '手机号',
+    `id_card` VARCHAR(18) COMMENT '身份证号',
+    `email` VARCHAR(100) COMMENT '电子邮箱',
+    `avatar` VARCHAR(255) COMMENT '头像URL',
+    `role` TINYINT DEFAULT 0 COMMENT '角色：0-普通业主，1-管理员',
+    `status` TINYINT DEFAULT 1 COMMENT '状态：0-禁用，1-正常',
+    `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_time` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    INDEX `idx_phone` (`phone`),
+    INDEX `idx_role` (`role`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户表';
+
+-- =====================================================
+-- 2. 房屋表 (house) - 房屋资产管理
+-- =====================================================
+DROP TABLE IF EXISTS `house`;
+CREATE TABLE `house` (
+    `house_id` INT PRIMARY KEY AUTO_INCREMENT COMMENT '房屋ID',
+    `user_id` INT COMMENT '业主ID（关联user表）',
+    `building_no` VARCHAR(10) NOT NULL COMMENT '楼栋号',
+    `unit_no` VARCHAR(10) COMMENT '单元号',
+    `room_no` VARCHAR(10) NOT NULL COMMENT '房号',
+    `area` DECIMAL(10,2) COMMENT '建筑面积（平方米）',
+    `house_type` VARCHAR(20) COMMENT '户型',
+    `status` TINYINT DEFAULT 1 COMMENT '状态：0-未售，1-已售，2-出租',
+    `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    FOREIGN KEY (`user_id`) REFERENCES `user`(`user_id`) ON DELETE SET NULL,
+    UNIQUE KEY `uk_building_unit_room` (`building_no`, `unit_no`, `room_no`),
+    INDEX `idx_user_id` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='房屋表';
+
+-- =====================================================
+-- 3. 管理员表 (admin) - 物业人员管理
+-- =====================================================
+DROP TABLE IF EXISTS `admin`;
+CREATE TABLE `admin` (
+    `admin_id` INT PRIMARY KEY AUTO_INCREMENT COMMENT '管理员ID',
+    `username` VARCHAR(50) NOT NULL UNIQUE COMMENT '管理员账号',
+    `password` VARCHAR(255) NOT NULL COMMENT '密码（加密存储）',
+    `real_name` VARCHAR(50) NOT NULL COMMENT '真实姓名',
+    `phone` VARCHAR(20) NOT NULL COMMENT '联系电话',
+    `role_type` TINYINT DEFAULT 1 COMMENT '角色类型：1-超级管理员，2-客服，3-工程部，4-财务',
+    `status` TINYINT DEFAULT 1 COMMENT '状态：0-禁用，1-正常',
+    `last_login_ip` VARCHAR(50) COMMENT '最后登录IP',
+    `last_login_time` DATETIME COMMENT '最后登录时间',
+    `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    INDEX `idx_role_type` (`role_type`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='管理员表';
+
+-- =====================================================
+-- 4. 工单表 (work_order) - 报修维修业务流程
+-- =====================================================
+DROP TABLE IF EXISTS `work_order`;
+CREATE TABLE `work_order` (
+    `order_id` INT PRIMARY KEY AUTO_INCREMENT COMMENT '工单ID',
+    `order_no` VARCHAR(30) NOT NULL UNIQUE COMMENT '工单编号（规则：WO+年月日+流水号）',
+    `user_id` INT NOT NULL COMMENT '提交业主ID',
+    `house_id` INT NOT NULL COMMENT '关联房屋ID',
+    `admin_id` INT COMMENT '处理管理员ID',
+    `facility_id` INT COMMENT '关联设施ID（可选）',
+    `title` VARCHAR(100) NOT NULL COMMENT '工单标题',
+    `description` TEXT COMMENT '问题描述',
+    `type` VARCHAR(20) NOT NULL COMMENT '工单类型：维修/投诉/咨询/建议',
+    `priority` TINYINT DEFAULT 2 COMMENT '优先级：1-低，2-中，3-高，4-紧急',
+    `status` VARCHAR(20) DEFAULT '待处理' COMMENT '状态：待处理/处理中/已完成/已取消/已评价',
+    `image_urls` TEXT COMMENT '图片附件URL（JSON数组）',
+    `submit_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '提交时间',
+    `assign_time` DATETIME COMMENT '派单时间',
+    `complete_time` DATETIME COMMENT '完成时间',
+    `feedback` TEXT COMMENT '处理反馈',
+    `rating` TINYINT COMMENT '业主评分（1-5）',
+    `evaluate_time` DATETIME COMMENT '评价时间',
+    FOREIGN KEY (`user_id`) REFERENCES `user`(`user_id`),
+    FOREIGN KEY (`house_id`) REFERENCES `house`(`house_id`),
+    FOREIGN KEY (`admin_id`) REFERENCES `admin`(`admin_id`),
+    INDEX `idx_user_id` (`user_id`),
+    INDEX `idx_status` (`status`),
+    INDEX `idx_submit_time` (`submit_time`),
+    INDEX `idx_type` (`type`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='工单表';
+
+-- =====================================================
+-- 5. 工单处理记录表 (work_order_log) - 工单操作审计
+-- =====================================================
+DROP TABLE IF EXISTS `work_order_log`;
+CREATE TABLE `work_order_log` (
+    `log_id` INT PRIMARY KEY AUTO_INCREMENT COMMENT '日志ID',
+    `order_id` INT NOT NULL COMMENT '工单ID',
+    `admin_id` INT COMMENT '操作管理员ID',
+    `operation` VARCHAR(50) NOT NULL COMMENT '操作类型：派单/处理/完成/取消',
+    `description` VARCHAR(255) COMMENT '操作描述',
+    `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '操作时间',
+    FOREIGN KEY (`order_id`) REFERENCES `work_order`(`order_id`) ON DELETE CASCADE,
+    FOREIGN KEY (`admin_id`) REFERENCES `admin`(`admin_id`),
+    INDEX `idx_order_id` (`order_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='工单处理记录表';
+
+-- =====================================================
+-- 6. 设施设备表 (facility) - 公共设施管理
+-- =====================================================
+DROP TABLE IF EXISTS `facility`;
+CREATE TABLE `facility` (
+    `facility_id` INT PRIMARY KEY AUTO_INCREMENT COMMENT '设施ID',
+    `facility_code` VARCHAR(30) NOT NULL UNIQUE COMMENT '设施编号',
+    `facility_name` VARCHAR(100) NOT NULL COMMENT '设施名称',
+    `facility_type` VARCHAR(30) NOT NULL COMMENT '设施类型：电梯/给排水/安防/消防/照明',
+    `location` VARCHAR(200) COMMENT '安装位置',
+    `manufacturer` VARCHAR(100) COMMENT '生产厂商',
+    `model` VARCHAR(50) COMMENT '型号',
+    `purchase_date` DATE COMMENT '购买日期',
+    `install_date` DATE COMMENT '安装日期',
+    `status` VARCHAR(20) DEFAULT '正常' COMMENT '状态：正常/故障/维护中/报废',
+    `last_maintain` DATE COMMENT '上次维护日期',
+    `next_maintain` DATE COMMENT '下次维护日期',
+    `maintain_cycle` INT COMMENT '维护周期（天）',
+    `description` TEXT COMMENT '设施描述',
+    `admin_id` INT COMMENT '负责人ID',
+    `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    FOREIGN KEY (`admin_id`) REFERENCES `admin`(`admin_id`),
+    INDEX `idx_facility_type` (`facility_type`),
+    INDEX `idx_status` (`status`),
+    INDEX `idx_next_maintain` (`next_maintain`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='设施设备表';
+
+-- =====================================================
+-- 7. 投诉建议表 (complaint) - 业主反馈业务
+-- =====================================================
+DROP TABLE IF EXISTS `complaint`;
+CREATE TABLE `complaint` (
+    `complaint_id` INT PRIMARY KEY AUTO_INCREMENT COMMENT '投诉ID',
+    `complaint_no` VARCHAR(30) NOT NULL UNIQUE COMMENT '投诉编号（规则：COMP+年月日+流水号）',
+    `user_id` INT NOT NULL COMMENT '投诉业主ID',
+    `admin_id` INT COMMENT '回复管理员ID',
+    `title` VARCHAR(100) NOT NULL COMMENT '投诉标题',
+    `content` TEXT NOT NULL COMMENT '投诉内容',
+    `type` VARCHAR(20) DEFAULT '投诉' COMMENT '类型：投诉/建议/表扬',
+    `status` VARCHAR(20) DEFAULT '待处理' COMMENT '状态：待处理/处理中/已回复/已完成',
+    `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '投诉时间',
+    `reply_content` TEXT COMMENT '回复内容',
+    `reply_time` DATETIME COMMENT '回复时间',
+    `is_public` TINYINT DEFAULT 0 COMMENT '是否公开：0-不公开，1-公开',
+    `image_urls` TEXT COMMENT '图片附件',
+    FOREIGN KEY (`user_id`) REFERENCES `user`(`user_id`),
+    FOREIGN KEY (`admin_id`) REFERENCES `admin`(`admin_id`),
+    INDEX `idx_user_id` (`user_id`),
+    INDEX `idx_status` (`status`),
+    INDEX `idx_create_time` (`create_time`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='投诉建议表';
+
+-- =====================================================
+-- 8. 公告表 (announcement) - 信息发布业务
+-- =====================================================
+DROP TABLE IF EXISTS `announcement`;
+CREATE TABLE `announcement` (
+    `announce_id` INT PRIMARY KEY AUTO_INCREMENT COMMENT '公告ID',
+    `admin_id` INT NOT NULL COMMENT '发布管理员ID',
+    `title` VARCHAR(200) NOT NULL COMMENT '公告标题',
+    `content` TEXT NOT NULL COMMENT '公告内容',
+    `priority` TINYINT DEFAULT 1 COMMENT '优先级：1-普通，2-重要，3-紧急',
+    `publish_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '发布时间',
+    `expire_time` DATETIME COMMENT '过期时间',
+    `view_count` INT DEFAULT 0 COMMENT '查看次数',
+    `target_type` VARCHAR(20) DEFAULT 'all' COMMENT '推送目标：all-全部，building-指定楼栋',
+    `target_buildings` TEXT COMMENT '目标楼栋（JSON数组，target_type为building时有效）',
+    FOREIGN KEY (`admin_id`) REFERENCES `admin`(`admin_id`),
+    INDEX `idx_publish_time` (`publish_time`),
+    INDEX `idx_priority` (`priority`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='公告表';
+
+-- =====================================================
+-- 9. 通知阅读记录表 (announcement_read) - 阅读确认业务
+-- =====================================================
+DROP TABLE IF EXISTS `announcement_read`;
+CREATE TABLE `announcement_read` (
+    `read_id` INT PRIMARY KEY AUTO_INCREMENT COMMENT '阅读ID',
+    `announce_id` INT NOT NULL COMMENT '公告ID',
+    `user_id` INT NOT NULL COMMENT '业主ID',
+    `read_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '阅读时间',
+    FOREIGN KEY (`announce_id`) REFERENCES `announcement`(`announce_id`) ON DELETE CASCADE,
+    FOREIGN KEY (`user_id`) REFERENCES `user`(`user_id`) ON DELETE CASCADE,
+    UNIQUE KEY `uk_announce_user` (`announce_id`, `user_id`),
+    INDEX `idx_user_id` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='通知阅读记录表';
+
+-- =====================================================
+-- 10. 缴费账单表 (bill) - 物业收费业务
+-- =====================================================
+DROP TABLE IF EXISTS `bill`;
+CREATE TABLE `bill` (
+    `bill_id` INT PRIMARY KEY AUTO_INCREMENT COMMENT '账单ID',
+    `bill_no` VARCHAR(30) NOT NULL UNIQUE COMMENT '账单编号（规则：BILL+年月日+流水号）',
+    `user_id` INT NOT NULL COMMENT '业主ID',
+    `house_id` INT NOT NULL COMMENT '房屋ID',
+    `bill_type` VARCHAR(20) NOT NULL COMMENT '账单类型：物业费/水费/电费/燃气费/停车费',
+    `amount` DECIMAL(10,2) NOT NULL COMMENT '应缴金额',
+    `paid_amount` DECIMAL(10,2) DEFAULT 0.00 COMMENT '已缴金额',
+    `status` VARCHAR(20) DEFAULT '未缴费' COMMENT '状态：未缴费/部分缴费/已缴费/已逾期',
+    `bill_period` VARCHAR(10) COMMENT '账单周期：YYYY-MM',
+    `due_date` DATE NOT NULL COMMENT '缴费截止日期',
+    `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `pay_time` DATETIME COMMENT '缴费时间',
+    `pay_method` VARCHAR(20) COMMENT '支付方式：微信/支付宝/银行卡/现金',
+    `pay_transaction_id` VARCHAR(100) COMMENT '支付平台交易号',
+    `late_fee` DECIMAL(10,2) DEFAULT 0.00 COMMENT '滞纳金',
+    `remarks` VARCHAR(255) COMMENT '备注',
+    FOREIGN KEY (`user_id`) REFERENCES `user`(`user_id`),
+    FOREIGN KEY (`house_id`) REFERENCES `house`(`house_id`),
+    INDEX `idx_user_id` (`user_id`),
+    INDEX `idx_status` (`status`),
+    INDEX `idx_due_date` (`due_date`),
+    INDEX `idx_bill_type` (`bill_type`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='缴费账单表';
+
+-- =====================================================
+-- 索引优化建议 - 复合索引提升查询性能
+-- =====================================================
+CREATE INDEX idx_work_order_user_status ON work_order(user_id, status);
+CREATE INDEX idx_work_order_time_status ON work_order(submit_time, status);
+CREATE INDEX idx_bill_user_status ON bill(user_id, status);
+CREATE INDEX idx_bill_due_status ON bill(due_date, status);
+CREATE INDEX idx_facility_maintain ON facility(next_maintain, status);
+
+
+
+INSERT INTO `admin` (`username`, `password`, `real_name`, `phone`, `role_type`, `status`) VALUES
+('admin', '$2a$10$7JB720yubVSZvUI0rEqK/.VqLZvZpJvPTvQfqvQqZzZtYhXm5q5Wq', '超级管理员', '13800000000', 1, 1),
+('customer1', '$2a$10$7JB720yubVSZvUI0rEqK/.VqLZvZpJvPTvQfqvQqZzZtYhXm5q5Wq', '客服张', '13800000001', 2, 1),
+('engineer1', '$2a$10$7JB720yubVSZvUI0rEqK/.VqLZvZpJvPTvQfqvQqZzZtYhXm5q5Wq', '工程李', '13800000002', 3, 1),
+('finance1', '$2a$10$7JB720yubVSZvUI0rEqK/.VqLZvZpJvPTvQfqvQqZzZtYhXm5q5Wq', '财务王', '13800000003', 4, 1);
+
+INSERT INTO `user` (`username`, `password`, `real_name`, `phone`, `id_card`, `email`, `role`, `status`) VALUES
+('user001', '$2a$10$7JB720yubVSZvUI0rEqK/.VqLZvZpJvPTvQfqvQqZzZtYhXm5q5Wq', '张三', '13800138001', '110101199001011234', 'zhangsan@example.com', 0, 1),
+('user002', '$2a$10$7JB720yubVSZvUI0rEqK/.VqLZvZpJvPTvQfqvQqZzZtYhXm5q5Wq', '李四', '13800138002', '110101199002021234', 'lisi@example.com', 0, 1),
+('user003', '$2a$10$7JB720yubVSZvUI0rEqK/.VqLZvZpJvPTvQfqvQqZzZtYhXm5q5Wq', '王五', '13800138003', '110101199003031234', 'wangwu@example.com', 1, 1);
